@@ -113,3 +113,42 @@ test('paid December checkout retains returning-member status for the portal',asy
  assert.equal(invitation.amount_cents,10300);
  assert.match(coachEmail.content.body,/All classes · returning member/);
 });
+test('paid returning member with an existing portal gets no setup link',async()=>{
+ const order={id:'returning-order',amount_cents:10300,full_name:'Returning Member',email:'member@example.test',phone:'5555555555',session_id:'december',weekly_commitment:3,returning_member:true,plan_kind:'mini',status:'reserved'};
+ const emails=[],links=[];
+ const admin={from:table=>{let update;const chain={select(){return this;},eq(){return this;},is(){return this;},not(){return this;},limit(){return this;},update(d){update=d;return this;},upsert(){return this;},single:async()=>({data:{id:'invite'}}),maybeSingle:async()=>({data:table==='checkout_orders'?order:table==='member_invitations'?{claimed_by:'existing-member'}:table==='member_intakes'?{enrollment_id:'old-enrollment'}:{name:'December Mini Session'}}),then(resolve){if(table==='checkout_orders'&&update)Object.assign(order,update);resolve({error:null});}};return chain;}};
+ const session={id:'cs_returning',metadata:{checkout_order_id:'returning-order'},payment_method_types:['card'],payment_status:'paid',currency:'usd',amount_total:10300,payment_intent:'pi_returning'};
+ const route=load('../src/app/api/webhooks/stripe/route.ts',{
+  stripe:{},'next/server':{NextResponse:{json:(data,options)=>({data,status:options?.status??200})}},
+  '@/lib/private-class-confirmation':{},'@/lib/email':{sendTransactionalEmails:async batch=>{emails.push(...batch);return true;},sendMemberPortalLink:async()=>links.push(1)},
+  '@/lib/posthog-server':{captureServerEvent:async()=>{},captureServerException:async()=>{},distinctIdForValue:()=> 'mock'},
+  '@/lib/supabase/admin':{createAdminClient:()=>admin},
+  '@/lib/registration-schedule':{registrationClassTimes:()=>['Tuesday 6:00 AM','Saturday 8:30 AM']},
+  '@/lib/stripe':{getStripe:()=>({webhooks:{constructEvent:()=>({type:'checkout.session.completed',data:{object:session}})}})}
+ });
+ assert.equal((await route.POST({headers:{get:()=> 'signature'},text:async()=> 'body'})).status,200);
+ assert.equal(links.length,0);
+ assert.match(emails[0].content.body,/existing member portal/);
+ assert.doesNotMatch(emails[0].content.body,/link is arriving/);
+ assert.ok(order.portal_invite_sent_at);
+});
+
+test('member with a reviewed intake gets no setup link even without ticking returning',async()=>{
+ const order={id:'unticked-order',amount_cents:10300,full_name:'Returning Member',email:'member@example.test',phone:'5555555555',session_id:'december',weekly_commitment:3,returning_member:false,plan_kind:'mini',status:'reserved'};
+ const emails=[],links=[];
+ const admin={from:table=>{let update;const chain={select(){return this;},eq(){return this;},is(){return this;},not(){return this;},limit(){return this;},update(d){update=d;return this;},upsert(){return this;},single:async()=>({data:{id:'invite'}}),maybeSingle:async()=>({data:table==='checkout_orders'?order:table==='member_invitations'?{claimed_by:'existing-member'}:table==='member_intakes'?{enrollment_id:'old-enrollment'}:{name:'December Mini Session'}}),then(resolve){if(table==='checkout_orders'&&update)Object.assign(order,update);resolve({error:null});}};return chain;}};
+ const session={id:'cs_unticked',metadata:{checkout_order_id:'unticked-order'},payment_method_types:['card'],payment_status:'paid',currency:'usd',amount_total:10300,payment_intent:'pi_unticked'};
+ const route=load('../src/app/api/webhooks/stripe/route.ts',{
+  stripe:{},'next/server':{NextResponse:{json:(data,options)=>({data,status:options?.status??200})}},
+  '@/lib/private-class-confirmation':{},'@/lib/email':{sendTransactionalEmails:async batch=>{emails.push(...batch);return true;},sendMemberPortalLink:async()=>links.push(1)},
+  '@/lib/posthog-server':{captureServerEvent:async()=>{},captureServerException:async()=>{},distinctIdForValue:()=> 'mock'},
+  '@/lib/supabase/admin':{createAdminClient:()=>admin},
+  '@/lib/registration-schedule':{registrationClassTimes:()=>['Tuesday 6:00 AM','Saturday 8:30 AM']},
+  '@/lib/stripe':{getStripe:()=>({webhooks:{constructEvent:()=>({type:'checkout.session.completed',data:{object:session}})}})}
+ });
+ assert.equal((await route.POST({headers:{get:()=> 'signature'},text:async()=> 'body'})).status,200);
+ assert.equal(links.length,0);
+ assert.match(emails[0].content.body,/existing member portal/);
+ assert.doesNotMatch(emails[0].content.body,/link is arriving/);
+ assert.ok(order.portal_invite_sent_at);
+});

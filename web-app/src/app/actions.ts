@@ -290,7 +290,7 @@ export async function submitRegistrationRequest(formData: FormData) {
         firstName: fullName.split(/\s+/)[0],
         preheader: "Kelsey received your session request and will be in touch soon.",
         heading: offline ? "Your place is reserved." : "Thanks for reaching out.",
-        body: offline ? `Your place in ${chosenSession.name} is reserved. ${miniSession ? `Your ${returningMember ? "returning" : "new"} member package is $${miniPrice}. ` : ""}You chose ${paymentMethod}; payment is still pending and no online fee has been added. Please pay before your first class.${paymentMethod === "venmo" ? "\n\nSend your program payment to @holdenhealthllc on Venmo: https://venmo.com/u/holdenhealthllc. Include the name you registered with in the payment note so Kelsey can match it to your reservation. Your reservation will stay marked unpaid until Kelsey confirms your payment. Kelsey will follow up with intake details." : " Kelsey will follow up with payment and intake details."}\n\nYou can find arrival instructions and the cancellation policy on the group program page. If your plans change, please contact Kelsey.` : "Your Focus on You session request is safely with Kelsey. She’ll reach out personally to learn what you’re looking for, answer questions, and make sure the session feels like a good fit.\n\nThere’s nothing else you need to do right now. Keep an eye on your inbox. Kelsey looks forward to connecting with you.",
+        body: offline ? `Your place in ${chosenSession.name} is reserved. ${miniSession ? `Your ${returningMember ? "returning" : "new"} member package is $${miniPrice}. ` : ""}You chose ${paymentMethod}; payment is still pending and no online fee has been added. Please pay before your first class.${paymentMethod === "venmo" ? "\n\nSend your program payment to @holdenhealthllc on Venmo: https://venmo.com/u/holdenhealthllc. Include the name you registered with in the payment note so Kelsey can match it to your reservation. Your reservation will stay marked unpaid until Kelsey confirms your payment. Kelsey will follow up with portal next steps." : " Kelsey will follow up with payment and portal next steps."}\n\nYou can find arrival instructions and the cancellation policy on the group program page. If your plans change, please contact Kelsey.` : "Your Focus on You session request is safely with Kelsey. She’ll reach out personally to learn what you’re looking for, answer questions, and make sure the session feels like a good fit.\n\nThere’s nothing else you need to do right now. Keep an eye on your inbox. Kelsey looks forward to connecting with you.",
         ctaLabel: paymentMethod === "venmo" ? "Open Venmo" : "Learn more about Holden Health",
         ctaUrl: paymentMethod === "venmo" ? "https://venmo.com/u/holdenhealthllc" : "https://holden.health",
       },
@@ -310,6 +310,7 @@ export async function approveRegistrationRequest(formData: FormData) {
   if (error) redirect(`/admin/people?program=${encodeURIComponent(String(formData.get("programId") || ""))}&approval=unavailable#requests`);
   const {data: request, error: readError} = await db.from("registration_requests").select("id,session_id,full_name,email,approved_amount_cents,setup_email_sent_at").eq("id", requestId).single();
   if (readError || !request) throw new Error("Approval saved, but the request could not be reloaded. Refresh before retrying.");
+  let existingReturningMember = false;
   if (!request.setup_email_sent_at) {
     // A returning member is anyone whose portal account already has an intake Kelsey reviewed.
     const { data: invitation, error: invitationError } = await db.from("member_invitations").select("claimed_by").eq("session_id", request.session_id).eq("email", request.email).maybeSingle();
@@ -318,7 +319,7 @@ export async function approveRegistrationRequest(formData: FormData) {
       ? await db.from("member_intakes").select("enrollment_id").eq("member_id", invitation.claimed_by).not("reviewed_at", "is", null).limit(1).maybeSingle()
       : { data: null, error: null };
     if (priorError) throw new Error("Approval saved, but prior intake could not be checked. Refresh before retrying.");
-    const existingReturningMember = Boolean(invitation?.claimed_by && priorIntake);
+    existingReturningMember = Boolean(invitation?.claimed_by && priorIntake);
     if (!existingReturningMember) await prepareMemberPortalLink(request.email, request.full_name);
     const sent = await sendTransactionalEmail(request.email, "Your Holden Health registration is approved", {
       firstName: request.full_name.trim().split(/\s+/)[0] || "there", preheader: existingReturningMember ? "Your place and agreed price are confirmed." : "Your agreed price and private setup link are ready.", heading: "Your place is approved.",
@@ -329,7 +330,7 @@ export async function approveRegistrationRequest(formData: FormData) {
     else { revalidateHub(); redirect(`/admin/people?program=${request.session_id}&approval=email-failed#requests`); }
   }
   revalidateHub();
-  redirect(`/admin/people?program=${request.session_id}&approval=saved#requests`);
+  redirect(`/admin/people?program=${request.session_id}&approval=${existingReturningMember ? "returning-saved" : "saved"}#requests`);
 }
 
 export async function declineRegistrationRequest(formData: FormData) {
