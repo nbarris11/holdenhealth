@@ -3,7 +3,7 @@
 > Holden Health is Kelsey Holden's coaching business in Plymouth, Michigan: coached group fitness classes and one-to-one personal training in Plymouth, plus online personal training for clients anywhere. The approach is habit-based and realistic: small changes that fit real life, no crash diets and no all-or-nothing plans.
 
 ## Services
-- Group fitness classes ("Focus on You"), in person in Plymouth, MI: coached 60-minute total-body classes for up to 25 people, with nutrition habits, check-ins and accountability included. Sessions run 3–8 weeks and are offered throughout the year. Contact Kelsey to find out which session is running and to get the sign-up link, which shows that session's dates and price.
+- Group fitness classes ("Focus on You"), in person in Plymouth, MI: coached 60-minute total-body classes for up to 25 people, with nutrition habits, check-ins and accountability included. Sessions run 3–8 weeks and are offered throughout the year. Classes have been around 5–10 people, from very beginner to intermediate. A session usually works out to about $13–18 per class, depending on how many classes you attend. Contact Kelsey to find out which session is running and to get the sign-up link, which shows that session's dates and price.
 - Drop-in group classes: $10 per class when drop-in dates are offered (booked online, paid by Venmo or cash).
 - In-person personal training in Plymouth, MI: $100 for a 60-minute one-to-one session. Starts with a free 20-minute consultation.
 - Online personal training: a personalized four-week plan, weekly one-to-one Zoom coaching, direct text support and progress tracking. $199 for four weeks (founding client rate). Starts with a free consultation.
@@ -28,6 +28,9 @@
 - [Meet Kelsey](https://www.holden.health/about.html): Bio, credentials and story
 - [Book a Free Consultation](https://www.holden.health/book.html): Free 20-minute phone or Zoom call with Kelsey
 - [Contact](https://www.holden.health/contact.html): Contact form and details
+- [Beginner Fitness Classes](https://www.holden.health/beginner-fitness-classes.html): What a 60-minute group class in Plymouth looks like, what to bring, class size and cost (about $13–18 per class)
+- [Group Fitness vs. Personal Training](https://www.holden.health/group-vs-personal-training.html): Cost, attention, workouts and scheduling compared
+- [Free Resources](https://www.holden.health/resources.html): Kelsey's free guides on beginner strength training, a 20-minute workout, protein, eating out, and getting back on track
 - [Free Wednesday Reset](https://www.holden.health/wednesday-reset.html): Free no-email tool for getting back on track after a hard week
 - [The Wednesday Note](https://www.holden.health/wednesday-note.html): A short weekly email from Kelsey
 

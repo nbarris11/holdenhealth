@@ -1,22 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.holden.health/</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/coaching.html</loc><lastmod>2026-09-11</lastmod></url>
+  <url><loc>https://www.holden.health/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/coaching.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://www.holden.health/fitness-coaching.html</loc><lastmod>2026-09-11</lastmod></url>
   <url><loc>https://www.holden.health/about.html</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/book.html</loc></url>
-  <url><loc>https://www.holden.health/quiz.html</loc></url>
+  <url><loc>https://www.holden.health/book.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/quiz.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://www.holden.health/wednesday-reset.html</loc></url>
   <url><loc>https://www.holden.health/wednesday-note.html</loc></url>
-  <url><loc>https://www.holden.health/recipes.html</loc></url>
-  <url><loc>https://www.holden.health/blog-all-or-nothing.html</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/protein-habit.html</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/20-minute-strength-workout.html</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/get-back-on-track.html</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/beginners-guide-to-lifting.html</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/eating-out-with-your-goals.html</loc><lastmod>2026-09-09</lastmod></url>
-  <url><loc>https://www.holden.health/contact.html</loc><lastmod>2026-09-09</lastmod></url>
-<url><loc>https://www.holden.health/personal-training.html</loc><lastmod>2026-09-11</lastmod></url><url><loc>https://www.holden.health/backup-plan.html</loc></url>
-<url><loc>https://www.holden.health/first-personal-training-session.html</loc><lastmod>2026-09-11</lastmod></url>
-<url><loc>https://www.holden.health/online-personal-trainer-vs-workout-app.html</loc><lastmod>2026-09-11</lastmod></url>
+  <url><loc>https://www.holden.health/beginner-fitness-classes.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/group-vs-personal-training.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/resources.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/recipes.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/blog-all-or-nothing.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/protein-habit.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/20-minute-strength-workout.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/get-back-on-track.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/beginners-guide-to-lifting.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/eating-out-with-your-goals.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://www.holden.health/contact.html</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://www.holden.health/personal-training.html</loc><lastmod>2026-12-07</lastmod></url><url><loc>https://www.holden.health/backup-plan.html</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://www.holden.health/first-personal-training-session.html</loc><lastmod>2026-12-07</lastmod></url>
+<url><loc>https://www.holden.health/online-personal-trainer-vs-workout-app.html</loc><lastmod>2026-12-07</lastmod></url>
 </urlset>

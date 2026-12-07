@@ -23,25 +23,26 @@ test('Group Fitness keeps session pricing private and links to drop-in booking',
 test('pages avoid removed links and only the homepage links directly to session signup',()=>{
  for(const file of pages){
   const html=read(file);
-  for(const gone of ['href="resources.html"','href="/resources.html"','nutrition-coaching','#the-app',...(file==='index.html'?[]:['portal.holden.health/register']),'portal.holden.health/start','portal.holden.health/challenge'])
+  for(const gone of ['nutrition-coaching','#the-app',...(file==='index.html'?[]:['portal.holden.health/register']),'portal.holden.health/start','portal.holden.health/challenge'])
    assert.equal(html.includes(gone),false,`${file} still links to ${gone}`);
  }
 });
 
-test('removed pages redirect instead of 404ing',()=>{
- assert.equal(fs.existsSync('resources.html'),false);
+test('removed pages redirect instead of 404ing, and Resources is back (SEO Phase 2.3)',()=>{
+ assert.equal(fs.existsSync('resources.html'),true);
  assert.equal(fs.existsSync('nutrition-coaching.html'),false);
  const redirects=JSON.parse(read('vercel.json')).redirects;
  const to=src=>redirects.find(r=>r.source===src);
- for(const [src,dest] of [['/resources.html','/'],['/resources','/'],['/nutrition-coaching.html','/coaching.html'],['/nutrition-coaching','/coaching.html']]){
+ assert.equal(to('/resources.html'),undefined,'resources.html must not redirect');
+ for(const [src,dest] of [['/resources','/resources.html'],['/nutrition-coaching.html','/coaching.html'],['/nutrition-coaching','/coaching.html']]){
   assert.equal(to(src)?.destination,dest,src);
   assert.equal(to(src)?.permanent,true,src);
  }
 });
 
-test('sitemap drops removed pages and keeps articles',()=>{
+test('sitemap drops removed pages and keeps articles and Resources',()=>{
  const xml=read('sitemap.xml');
- assert.equal(xml.includes('resources.html'),false);
+ assert.ok(xml.includes('<loc>https://www.holden.health/resources.html</loc>'));
  assert.equal(xml.includes('nutrition-coaching'),false);
  for(const article of ['blog-all-or-nothing.html','beginners-guide-to-lifting.html','protein-habit.html','eating-out-with-your-goals.html'])assert.ok(xml.includes(article),article);
 });

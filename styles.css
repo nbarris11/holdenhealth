@@ -462,3 +462,13 @@ p{text-wrap:pretty}
 @media(max-width:480px){.launch-grid{grid-template-columns:1fr}.hero-grid>*{min-width:0}.hero h1{overflow-wrap:break-word}.nav-cta{min-width:0}}
 
 .note-signup[hidden]{display:none!important}
+
+/* Keep reading box at the end of each article (SEO Phase 2.3) */
+.keep-reading{max-width:780px;margin:56px auto 0;padding:0 32px}
+.keep-reading-box{border:1px solid var(--line);border-radius:22px;background:var(--card,#fff);padding:28px 30px}
+.keep-reading h2{font-size:22px;margin:0 0 14px}
+.keep-reading ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keep-reading li a{color:var(--primary);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.keep-reading p{margin:18px 0 0;color:var(--ink-soft);font-size:16px}
+.keep-reading p a{color:var(--primary);font-weight:600}
+@media(max-width:600px){.keep-reading{padding:0 20px}.keep-reading-box{padding:22px 20px}}

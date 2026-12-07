@@ -37,13 +37,8 @@
       "permanent": true
     },
     {
-      "source": "/resources.html",
-      "destination": "/",
-      "permanent": true
-    },
-    {
       "source": "/resources",
-      "destination": "/",
+      "destination": "/resources.html",
       "permanent": true
     },
     {

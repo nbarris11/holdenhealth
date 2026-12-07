@@ -108,7 +108,7 @@
         var header = result.header || {};
         if (!pages.some(function(p){ return p.key === 'personal-training'; })) pages.push({key:'personal-training',label:'Personal Training',href:'/personal-training.html'});
         document.querySelectorAll('.nav .brand').forEach(function (brand) {
-          if (header.brand_url) brand.href = safeManagedLink(header.brand_url) || '/index.html';
+          if (header.brand_url) brand.href = safeManagedLink(header.brand_url) || '/';
           var logo = brand.querySelector('img');
           if (logo && header.logo_url) logo.src = safeManagedImage(header.logo_url) || '/assets/logo.png';
           var name = brand.querySelector('span:not(.mark)');
@@ -362,7 +362,7 @@
       if (!change || typeof change.selector !== 'string') return;
       var element;
       try { element = document.querySelector(change.selector); } catch (_) { return; }
-      if (!element || element.closest('script,style,noscript,svg,.nav,[data-featured-program]')) return;
+      if (!element || element.closest('script,style,noscript,svg,.nav,[data-featured-program],[data-session-signup]')) return;
       if (!appliedVisualOriginals.some(function (original) { return original.element === element; })) appliedVisualOriginals.push({
         element: element,
         selector: change.selector,
@@ -446,7 +446,7 @@
         photo.className = 'holden-custom-photo';
         var image = document.createElement('img');
         image.setAttribute('data-custom-field', 'image');
-        image.src = safeManagedImage(item.imageSrc) || 'assets/photos/kelsey-holden-portrait.jpg';
+        image.src = safeManagedImage(item.imageSrc) || 'assets/photos/kelsey-holden-portrait.webp?v=20261207';
         image.alt = typeof item.imageAlt === 'string' ? item.imageAlt : '';
         photo.appendChild(image); grid.appendChild(copy); grid.appendChild(photo); wrap.appendChild(grid);
       } else if (item.template === 'faq') {
@@ -529,7 +529,7 @@
     prepareEditableText();
     latestVisualOverrides = content.visual_overrides || [];
     applyVisualOverrides(latestVisualOverrides);
-    if (Object.prototype.hasOwnProperty.call(content, 'featured_program')) applyFeaturedProgram(content.featured_program);
+    if (Object.prototype.hasOwnProperty.call(content, 'featured_program')) { applyFeaturedProgram(content.featured_program); applySessionSignup(content.featured_program); }
     applyDropInVisibility(content.drop_in_visible === true);
     sendEditorInventory();
     observeEditableContent();
@@ -579,6 +579,26 @@
     });
   }
 
+  // Homepage hero button: links to the next enrolling session and names it by month, with no dates or prices.
+  // With no session enrolling it points to the Group Fitness page instead.
+  function applySessionSignup(program) {
+    document.querySelectorAll('[data-session-signup]').forEach(function (button) {
+      var open = program && program.id && program.starts_on && program.ends_on;
+      button.href = open ? 'https://portal.holden.health/register?session=' + encodeURIComponent(program.id) : '/coaching.html';
+      var text = button.querySelector('span:not(.arr)');
+      if (text) text.textContent = open ? 'Sign up for the ' + sessionMonths(program.starts_on, program.ends_on) + ' session' : 'Find out about the next session';
+    });
+  }
+
+  function sessionMonths(startsOn, endsOn) {
+    var names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var start = Number(String(startsOn).slice(5, 7)) - 1;
+    var end = Number(String(endsOn).slice(5, 7)) - 1;
+    if (!(start >= 0 && start < 12) || !(end >= 0 && end < 12)) return 'next';
+    if (start === end) return names[start];
+    return names[start] + ((end - start + 12) % 12 === 1 ? '/' : '–') + names[end];
+  }
+
   function initLegacyProgramVisibility() {
     var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Detroit', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     document.querySelectorAll('[data-legacy-program-end]').forEach(function (section) {
@@ -617,7 +637,7 @@
     return labels[element.tagName] || 'Text';
   }
 
-  var editorExcluded = 'script,style,noscript,svg,textarea,select,option,[data-holden-section-id],[data-featured-program],.nav,.mobile-menu,.skip-link';
+  var editorExcluded = 'script,style,noscript,svg,textarea,select,option,[data-holden-section-id],[data-featured-program],[data-session-signup],.nav,.mobile-menu,.skip-link';
   var editorContentObserver;
   var editorPageKey = '';
   var latestVisualOverrides = [];
