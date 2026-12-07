@@ -163,38 +163,38 @@
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
-  // Each option adds weight toward: fitness, challenge, personal, group
+  // Each option adds weight toward: fitness, personal, group
   var QUESTIONS = [
     { label: 'Goal', q: 'What are you most focused on right now?', opts: [
       { t: 'Getting stronger and building a fitness habit', ic: 'dumbbell', w: { fitness: 2 } },
-      { t: 'Building a few simple daily habits', ic: 'apple', w: { challenge: 2 } },
+      { t: 'Building a few simple daily habits', ic: 'apple', w: { fitness: 1, group: 1 } },
       { t: 'One-to-one training with Kelsey', ic: 'heart', w: { personal: 2 } },
       { t: 'Fun, in-person community and accountability', ic: 'group', w: { group: 2 } }
     ]},
     { label: 'Help', q: 'What would help you most?', opts: [
       { t: 'A custom workout plan in an app', ic: 'dumbbell', w: { fitness: 2 } },
-      { t: 'A free, guided habit challenge', ic: 'apple', w: { challenge: 2 } },
+      { t: 'Nutrition and habit support along the way', ic: 'apple', w: { fitness: 1, group: 1 } },
       { t: 'An hour of personal attention in the gym', ic: 'heart', w: { personal: 2 } },
       { t: 'Group classes with a coach in the room', ic: 'group', w: { group: 2 } }
     ]},
     { label: 'Support', q: 'How do you like to be supported?', opts: [
-      { t: 'Weekly check-ins, mostly self-driven', ic: 'clock', w: { fitness: 1, challenge: 1 } },
-      { t: 'Daily structure and accountability', ic: 'spark', w: { challenge: 1, personal: 1 } },
+      { t: 'Weekly check-ins, mostly self-driven', ic: 'clock', w: { fitness: 2 } },
+      { t: 'Daily structure and accountability', ic: 'spark', w: { personal: 1, group: 1 } },
       { t: 'One-to-one coaching in person', ic: 'heart', w: { personal: 2 } },
       { t: 'The energy of working out with people', ic: 'group', w: { group: 2 } }
     ]},
     { label: 'Where', q: 'Where are you based?', opts: [
       { t: 'Online support fits me best', ic: 'globe', w: {}, online: true },
-      { t: 'Metro Detroit, open to in-person', ic: 'pin', w: { group: 1 } }
+      { t: 'Plymouth area, open to in-person', ic: 'pin', w: { group: 1 } }
     ]}
   ];
 
-  var RESULTS = {"fitness": {"badge": "Your match", "name": "Online personal training", "price": "$199", "per": " / four weeks", "why": "A personal workout plan and coaching support fit your schedule. Start with a consultation to discuss your goals.", "bullets": ["A free consultation first", "Workouts built around your goals and equipment", "Full app access included"], "primary": {"t": "Book a free consultation", "href": "book.html"}, "secondary": {"t": "Explore online training", "href": "fitness-coaching.html"}}, "challenge": {"badge": "A free place to start", "name": "14-day habit challenge", "price": "Free", "per": "", "why": "Build momentum with small daily habits. The challenge starts September 21.", "bullets": ["14 days of practical habit building", "A simple way to get started", "Explore the Holden Health app"], "primary": {"t": "Book a free call", "href": "book.html"}, "secondary": {"t": "Ask Kelsey a question", "href": "contact.html"}}, "personal": {"badge": "Your match", "name": "In-person personal training", "price": "$100", "per": " / 60-minute session", "why": "Work one-to-one with Kelsey at Burroughs in Plymouth. A consultation comes first so you can discuss the right approach.", "bullets": ["A free consultation first", "60-minute sessions at Burroughs", "Personal attention focused on your goals"], "primary": {"t": "Book a free consultation", "href": "book.html"}, "secondary": {"t": "See personal training", "href": "personal-training.html"}}, "group": {"badge": "Now enrolling", "name": "Group fitness", "price": "From $199", "per": " / six weeks", "why": "Train with Kelsey and a supportive group in Plymouth, October 13–November 21.", "bullets": ["Choose two or three class days each week", "Tuesday 6 AM, Wednesday 7 PM, Saturday 7:30 or 9 AM", "November 7 classes meet on Zoom"], "primary": {"t": "Explore group fitness", "href": "coaching.html"}, "secondary": {"t": "Talk with Kelsey", "href": "book.html"}}};
+  var RESULTS = {"fitness": {"badge": "Your match", "name": "Online personal training", "price": "$199", "per": " / four weeks", "why": "A personal workout plan and coaching support fit your schedule. Start with a consultation to discuss your goals.", "bullets": ["A free consultation first", "Workouts built around your goals and equipment", "Full app access included"], "primary": {"t": "Book a free consultation", "href": "book.html"}, "secondary": {"t": "Explore online training", "href": "fitness-coaching.html"}}, "personal": {"badge": "Your match", "name": "In-person personal training", "price": "$100", "per": " / 60-minute session", "why": "Work one-to-one with Kelsey at Moore Performance Health at the Burroughs building in Plymouth. A consultation comes first so you can discuss the right approach.", "bullets": ["A free consultation first", "60-minute sessions in Plymouth", "Personal attention focused on your goals"], "primary": {"t": "Book a free consultation", "href": "book.html"}, "secondary": {"t": "See personal training", "href": "personal-training.html"}}, "group": {"badge": "Now enrolling", "name": "Group fitness", "price": "In Plymouth", "per": "", "why": "Train with Kelsey and a supportive group in Plymouth. Sessions run throughout the year.", "bullets": ["Coached 60-minute total-body classes for up to 25 people", "Nutrition habits and check-ins included", "Ask Kelsey which session is running"], "primary": {"t": "Explore group fitness", "href": "coaching.html"}, "secondary": {"t": "Talk with Kelsey", "href": "book.html"}}};
 
   var prog = document.getElementById('quizProg');
   var body = document.getElementById('quizBody');
   var step = 0;
-  var scores = { fitness: 0, challenge: 0, personal: 0, group: 0 };
+  var scores = { fitness: 0, personal: 0, group: 0 };
   var online = false;
   var history = [];
 
@@ -246,11 +246,11 @@
   }
 
   function pick() {
-    var s = { fitness: scores.fitness, challenge: scores.challenge, personal: scores.personal, group: scores.group };
+    var s = { fitness: scores.fitness, personal: scores.personal, group: scores.group };
     if (online) { s.group = -1; s.personal = -1; } // online-only never gets the in-person group
     var best = 'personal', max = -Infinity;
     // On a tie, show a relevant option and invite a conversation.
-    ['personal', 'fitness', 'challenge', 'group'].forEach(function (k) {
+    ['personal', 'fitness', 'group'].forEach(function (k) {
       if (s[k] > max) { max = s[k]; best = k; }
     });
     return best;
@@ -271,7 +271,7 @@
       '<button class="restart" id="qrestart">Start over</button></div>';
     body.innerHTML = html;
     document.getElementById('qrestart').addEventListener('click', function () {
-      step = 0; scores = { fitness: 0, challenge: 0, personal: 0, group: 0 }; online = false; history = [];
+      step = 0; scores = { fitness: 0, personal: 0, group: 0 }; online = false; history = [];
       renderQuestion();
     });
   }

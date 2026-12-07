@@ -1,35 +1,38 @@
 # Holden Health
 
-> Personalized online and in-person fitness and nutrition coaching with Kelsey Holden, a certified personal trainer and nutrition coach based in Metro Detroit, Michigan. The approach is habit-based and sustainable: small, doable changes that fit real life, no crash diets and no all-or-nothing.
+> Holden Health is Kelsey Holden's coaching business in Plymouth, Michigan: coached group fitness classes and one-to-one personal training in Plymouth, plus online personal training for clients anywhere. The approach is habit-based and realistic: small changes that fit real life, no crash diets and no all-or-nothing plans.
+
+## Services
+- Group fitness classes ("Focus on You"), in person in Plymouth, MI: coached 60-minute total-body classes for up to 25 people, with nutrition habits, check-ins and accountability included. Sessions run 3–8 weeks and are offered throughout the year. Contact Kelsey to find out which session is running and to get the sign-up link, which shows that session's dates and price.
+- Drop-in group classes: $10 per class when drop-in dates are offered (booked online, paid by Venmo or cash).
+- In-person personal training in Plymouth, MI: $100 for a 60-minute one-to-one session. Starts with a free 20-minute consultation.
+- Online personal training: a personalized four-week plan, weekly one-to-one Zoom coaching, direct text support and progress tracking. $199 for four weeks (founding client rate). Starts with a free consultation.
+- Every membership includes the Holden Health app (workouts, habit check-ins, progress and private messages with Kelsey) at no extra cost.
+
+## Where
+- Group classes and personal training meet at Moore Performance Health in the Burroughs building, 41100 Plymouth Rd, Suite B1-162, Plymouth, MI.
+- Online training is available anywhere.
 
 ## About Kelsey Holden
-- NPTI Certified Personal Trainer (2011)
-- Precision Nutrition Level 1 Certified (certified 2019; active through August 2028)
-- AFAA Certified Group Fitness Instructor (active through July 2028)
-- B.S. in Exercise Science and a Master's in Orthotics & Prosthetics, both from Eastern Michigan University
-- Opened her first studio, It's Fitness Time, in Ann Arbor (2011); ran Fitness Time Dayton (2018), which became Holden Health
+- Coaching since 2011; NPTI-certified personal trainer and AFAA-certified group fitness instructor (2011)
+- Precision Nutrition Level 1 coach
+- B.S. in Exercise Science and a master's in Orthotics & Prosthetics, both from Eastern Michigan University
+- Opened her first studio, It's Fitness Time, in Ann Arbor (2011); ran Fitness Time Dayton (2018), which grew into Holden Health
 - Mom of two; also coaches at Orangetheory
 
-## Coaching programs (all online, monthly, no contracts)
-- Fitness Coaching ($199/month): 1:1 consult, custom workouts in an app updated weekly, weekly check-ins, 24/7 coach access
-- Nutrition Coaching ($199/month): daily skill lessons, daily coach check-ins, weekly habit goals, bi-weekly video chats, no rigid meal plans
-- Training + Nutrition ($299/month): the complete system, both programs combined
-- Metro Detroit small-group bootcamp (coming soon, in-person; join the interest list)
-
 ## Key pages
-- [Home](https://www.holden.health/): Real-life coaching approach and ways to work with Kelsey
-- [Coaching & Packages](https://www.holden.health/coaching.html): Detailed plans and pricing
-- [Online Personal Training](https://www.holden.health/fitness-coaching.html): A personalized four-week plan with weekly Zoom coaching, direct support, and progress tracking
-- [Meet Kelsey](https://www.holden.health/about.html): Bio, credentials, and story
-- [Find Your Program quiz](https://www.holden.health/quiz.html): Recommends a plan
-- [Free Wednesday Reset](https://www.holden.health/wednesday-reset.html): Interactive no-email tool for getting back on track after a difficult week
-- [The Wednesday Note](https://www.holden.health/wednesday-note.html): A short weekly note from Kelsey with one useful thought and one realistic action
-- [Book a Free Call](https://www.holden.health/book.html): Free 20-minute intro call
-- [Recipes](https://www.holden.health/recipes.html): High-protein recipes
+- [Home](https://www.holden.health/): Group fitness and personal training in Plymouth, MI
+- [Group Fitness Classes](https://www.holden.health/coaching.html): How classes and sessions work, location, policies
+- [Personal Training](https://www.holden.health/personal-training.html): One-to-one training in Plymouth, $100 per 60-minute session
+- [Online Personal Training](https://www.holden.health/fitness-coaching.html): Four-week personalized plan with weekly Zoom coaching
+- [Meet Kelsey](https://www.holden.health/about.html): Bio, credentials and story
+- [Book a Free Consultation](https://www.holden.health/book.html): Free 20-minute phone or Zoom call with Kelsey
 - [Contact](https://www.holden.health/contact.html): Contact form and details
+- [Free Wednesday Reset](https://www.holden.health/wednesday-reset.html): Free no-email tool for getting back on track after a hard week
+- [The Wednesday Note](https://www.holden.health/wednesday-note.html): A short weekly email from Kelsey
 
 ## Contact
 - Email: HoldenHealth.Coaching@gmail.com
 - Instagram: https://www.instagram.com/holdenhealthllc
 - Facebook: https://www.facebook.com/holdenhealthllc/
-- Service area: Metro Detroit, Michigan, and online worldwide
+- Service area: Plymouth, Michigan, in person; online anywhere

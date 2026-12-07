@@ -4,7 +4,7 @@ const fs=require('node:fs');
 
 const pages=fs.readdirSync('.').filter(f=>f.endsWith('.html')&&!/ 2\./.test(f));
 const read=f=>fs.readFileSync(f,'utf8');
-const SENTENCE='4–6 week sessions offered throughout the year. Reach out today to find out which session is currently running!';
+const SENTENCE='3–8 week sessions offered throughout the year. Reach out today to find out which session is currently running!';
 
 test('the homepage has no App section or automatic session promotions',()=>{
  const html=read('index.html');

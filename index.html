@@ -53,7 +53,7 @@
 }
 [data-hero="overlay"] .hero-copy{position:relative;z-index:2;max-width:760px;
   padding-bottom:84px;color:var(--on-dark)}
-[data-hero="overlay"] .hero-copy .hero-h1{color:#fff}
+[data-hero="overlay"] .hero-copy .hero-h1,[data-hero="overlay"] .hero-copy .hero-title{color:#fff}
 [data-hero="overlay"] .hero-copy .hero-sub{color:rgba(255,255,255,.86)}
 [data-hero="overlay"] .hero-stat .n{color:#fff}
 [data-hero="overlay"] .hero-stat .l{color:rgba(255,255,255,.78)}
@@ -61,7 +61,8 @@
 [data-hero="overlay"] .hero-stats{border-color:rgba(255,255,255,.22)}
 [data-hero="overlay"] .hero-bg{display:none}
 
-.hero-h1{font-size:clamp(44px,5.8vw,78px);line-height:.98;margin:22px 0 0}
+.hero-title{font-family:var(--font-display);font-size:clamp(20px,2.1vw,26px);font-weight:600;line-height:1.2;color:var(--ink);margin:18px 0 0;letter-spacing:0}
+.hero-h1{font-family:var(--font-display);font-weight:var(--disp-weight);letter-spacing:var(--disp-tracking);text-wrap:balance;color:var(--ink);font-size:clamp(44px,5.8vw,78px);line-height:.98;margin:12px 0 0}
 .hero-sub{font-size:21px;color:var(--ink-soft);margin:26px 0 0;max-width:37ch}
 [data-hero="editorial"] .hero-sub{max-width:62ch;margin-left:auto;margin-right:auto}
 .hero-actions{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
@@ -325,7 +326,7 @@
       },
       "sameAs": [
         "https://www.instagram.com/holdenhealthllc",
-        "https://www.facebook.com/share/1GLhhhQx8F/?mibextid=wwXIfr"
+        "https://www.facebook.com/holdenhealthllc/"
       ],
       "makesOffer": [
         {
@@ -363,7 +364,7 @@
       ],
       "sameAs": [
         "https://www.instagram.com/holdenhealthllc",
-        "https://www.facebook.com/share/1GLhhhQx8F/?mibextid=wwXIfr"
+        "https://www.facebook.com/holdenhealthllc/"
       ]
     },
     {
@@ -413,10 +414,11 @@
   <div class="hero-inner">
     <div class="hero-copy">
       <span class="eyebrow" data-site-content="hero_eyebrow">Focus on You · Group fitness in Plymouth</span>
-      <h1 class="hero-h1" data-site-content="hero_heading">Come get stronger with people who'll be glad you showed up.</h1>
+      <h1 class="hero-title">Group fitness and personal training in Plymouth, MI</h1>
+      <p class="hero-h1" data-site-content="hero_heading">Come get stronger with people who'll be glad you showed up.</p>
       <p class="hero-sub">Coached total-body training, practical nutrition support, and accountability with me, Kelsey.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://portal.holden.health/register?session=08a7d2af-b019-44a4-bf76-ffb357dce789"><span>Sign up for the December session</span> <span class="arr">→</span></a>
+        <a class="btn btn-primary" href="https://portal.holden.health/register?session=0ae70d5e-0865-4c6d-91c0-24392407a013"><span>Sign up for the January/February session</span> <span class="arr">→</span></a>
         <a class="btn btn-ghost" href="book.html">Book a free call</a>
       </div>
       <div data-drop-in-promotion hidden style="display:none;margin-top:20px">
@@ -432,7 +434,7 @@
       </figure>
     </div>
   </div>
-<div class="launch-options" id="programs"><h2>Find your way to start</h2><div class="launch-grid"><a href="coaching.html"><strong>Group fitness</strong><span>Coached classes in Plymouth.<br>4–6 week sessions throughout the year.</span></a><a href="personal-training.html"><strong>In-person personal training</strong><span>$100 · 60 minutes · Burroughs<br>Start with a free consultation.</span></a><a href="fitness-coaching.html"><strong>Online personal training</strong><span>Your own training plan and coaching support.<br>Start with a consultation.</span></a></div></div></section>
+<div class="launch-options" id="programs"><h2>Find your way to start</h2><div class="launch-grid"><a href="coaching.html"><strong>Group fitness</strong><span>Coached classes in Plymouth.<br>3–8 week sessions throughout the year.</span></a><a href="personal-training.html"><strong>In-person personal training</strong><span>$100 · 60 minutes · Plymouth<br>Start with a free consultation.</span></a><a href="fitness-coaching.html"><strong>Online personal training</strong><span>Your own training plan and coaching support.<br>Start with a consultation.</span></a></div></div></section>
 
 <section class="trust" aria-label="Kelsey Holden's qualifications">
   <div class="trust-inner">
@@ -497,7 +499,7 @@
       <div class="paths-copy reveal">
         <span class="eyebrow">Group fitness · Plymouth</span>
         <h2>Coached group fitness. One supportive room.</h2>
-        <p>One-hour, total-body sessions in Plymouth with nutrition support built in. 4–6 week sessions offered throughout the year. Reach out today to find out which session is currently running!</p>
+        <p>60-minute, total-body sessions in Plymouth with nutrition support built in. 3–8 week sessions offered throughout the year. Reach out today to find out which session is currently running!</p>
         <a class="btn btn-dark" href="contact.html"><span>Reach out to Kelsey</span> <span class="arr">→</span></a>
       </div>
       <div class="path-list reveal">
@@ -557,7 +559,7 @@
     <div class="cta-band reveal">
       <p style="text-transform:uppercase;letter-spacing:.16em;font-size:13px;font-weight:600;color:rgba(255,255,255,.85);margin:0 0 8px">You don't need another Monday</p>
       <h2 data-site-content="final_heading">Ready for a stronger routine?</h2>
-      <p>4–6 week group fitness sessions run throughout the year. Reach out today to find out which session is currently running!</p>
+      <p>3–8 week group fitness sessions run throughout the year. Reach out today to find out which session is currently running!</p>
       <a class="btn btn-light" href="contact.html"><span>Reach out to Kelsey</span> <span class="arr">→</span></a>
       <a class="btn btn-outline-light" href="book.html" style="margin-left:8px">Talk with Kelsey first</a>
     </div>
@@ -590,8 +592,8 @@
         <h5>Programs</h5>
         <ul>
           <li><a href="fitness-coaching.html">Online Personal Training</a></li>
-          <li><a href="coaching.html">Oct 13–Nov 21 Session</a></li>
-          <li><a href="coaching.html#next-session">Upcoming Group Session</a></li>
+          <li><a href="coaching.html">Group Fitness Classes</a></li>
+          <li><a href="https://portal.holden.health/drop-in">Drop-in Classes</a></li>
           <li><a href="contact.html">Late enrollment</a></li>
           <li><a href="wednesday-reset.html">Free Wednesday Reset</a></li>
         </ul>
