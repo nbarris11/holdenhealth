@@ -37,7 +37,8 @@ test('with no session enrolling the button points to Group Fitness',()=>{
 test('the homepage button is marked and kept out of text editing',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.equal((html.match(/data-session-signup/g)||[]).length,1);
- assert.match(html,/<a class="btn btn-primary" data-session-signup href="https:\/\/portal\.holden\.health\/register\?session=[0-9a-f-]+"><span>Sign up for the [A-Za-z/–]+ session<\/span>/);
+ // Built-in text is neutral so it never goes stale; site.js fills in the current session.
+ assert.ok(html.includes('<a class="btn btn-primary" data-session-signup href="/coaching.html"><span>Find out about the next session</span>'));
  assert.ok(source.includes("[data-featured-program],[data-session-signup],.nav,.mobile-menu"));
  assert.ok(source.includes("applySessionSignup(content.featured_program)"));
 });
