@@ -355,10 +355,19 @@ export async function updateSessionDetails(formData: FormData) {
   const { data: existing, error: readError } = await supabase.from("sessions").select("two_day_price_cents,three_day_price_cents,published,starts_on,ends_on").eq("id", sessionId).maybeSingle();
   if (readError || !existing) throw new Error("Program details could not be loaded.");
   const miniSession = existing.two_day_price_cents == null && existing.three_day_price_cents == null;
-  if (formData.get("published") === "on" && !existing.published) {
-    if (status !== "enrolling" || existing.starts_on <= detroitDate(new Date().toISOString())) throw new Error("Open registration before the first class starts.");
-    const { data: meetings, error: meetingsError } = await supabase.from("class_meetings").select("starts_at,cancelled").eq("session_id", sessionId);
-    if (meetingsError || !meetings?.some(meeting => !meeting.cancelled && detroitDate(meeting.starts_at) >= existing.starts_on && detroitDate(meeting.starts_at) <= existing.ends_on)) throw new Error("Add and review the class schedule before opening registration.");
+  // A program can only become visible when it is open for registration, before its first class, with a class schedule.
+  // When that is not true, keep it hidden, still save the other edits, and tell the admin why instead of throwing,
+  // because a thrown error in production replaces the page with a generic "This page couldn't load".
+  let published = formData.get("published") === "on";
+  let visibilityBlocked: "needs-registration" | "started" | "needs-schedule" | null = null;
+  if (published && !existing.published) {
+    if (status !== "enrolling") visibilityBlocked = "needs-registration";
+    else if (existing.starts_on <= detroitDate(new Date().toISOString())) visibilityBlocked = "started";
+    else {
+      const { data: meetings, error: meetingsError } = await supabase.from("class_meetings").select("starts_at,cancelled").eq("session_id", sessionId);
+      if (meetingsError || !meetings?.some(meeting => !meeting.cancelled && detroitDate(meeting.starts_at) >= existing.starts_on && detroitDate(meeting.starts_at) <= existing.ends_on)) visibilityBlocked = "needs-schedule";
+    }
+    if (visibilityBlocked) published = false;
   }
   const { error } = await supabase.from("sessions").update({
     name: requiredText(formData, "name", 140),
@@ -371,10 +380,11 @@ export async function updateSessionDetails(formData: FormData) {
       two_day_price_cents: dollarsToCents(requiredText(formData, "twoDayPrice", 12)),
       three_day_price_cents: dollarsToCents(requiredText(formData, "threeDayPrice", 12)),
     }),
-    published: formData.get("published") === "on",
+    published,
   }).eq("id", sessionId);
   if (error) throw new Error("We could not update the session.");
   revalidateHub();
+  if (visibilityBlocked) redirect(`/admin/settings?program=${sessionId}&visibility=${visibilityBlocked}`);
 }
 
 export async function createClassProgram(formData: FormData) {
