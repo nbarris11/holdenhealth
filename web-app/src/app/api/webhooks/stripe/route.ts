@@ -150,6 +150,7 @@ async function sendPaymentSubmittedNotifications(
 async function sendPaymentPaidNotifications(
   admin: ReturnType<typeof createAdminClient>,
   order: CheckoutOrder,
+  existingReturningMember: boolean,
 ) {
   if (order.payment_paid_notified_at) return;
   const { data: program } = await admin.from("sessions").select("name").eq("id", order.session_id).maybeSingle();
@@ -157,12 +158,12 @@ async function sendPaymentPaidNotifications(
   const sent = await sendTransactionalEmails([
     {
       to: order.email,
-      subject: classDetails ? "Payment and class signup confirmed: Holden Health" : "Payment confirmed: welcome to Holden Health",
+      subject: classDetails ? "Payment and class signup confirmed: Holden Health" : existingReturningMember ? "Payment confirmed: your next Holden Health session" : "Payment confirmed: welcome to Holden Health",
       content: {
         firstName: firstName(order.full_name),
-        preheader: "Your payment is confirmed. Welcome to Holden Health!",
-        heading: "Welcome to Holden Health.",
-        body: `Your payment for ${dollars(order.amount_cents)} is confirmed. Your place is officially secured.${classDetails ? `\n\n${classDetails}` : ""}\n\nYour private member-portal link is arriving in a separate email. Use it to complete your confidential intake before your first session.\n\nKelsey is truly looking forward to working with you, cheering you on, and seeing what you accomplish.`,
+        preheader: existingReturningMember ? "Your payment is confirmed. Your existing portal has your next steps." : "Your payment is confirmed. Welcome to Holden Health!",
+        heading: existingReturningMember ? "Your next session is confirmed." : "Welcome to Holden Health.",
+        body: `Your payment for ${dollars(order.amount_cents)} is confirmed. Your place is officially secured.${classDetails ? `\n\n${classDetails}` : ""}\n\n${existingReturningMember ? "Sign in to your existing member portal to confirm whether your health details have changed and sign this session’s class agreement. You do not need to repeat the full new-member intake." : "Your private member-portal link is arriving in a separate email. Use it to complete your confidential intake before your first session."}\n\nKelsey is truly looking forward to working with you, cheering you on, and seeing what you accomplish.`,
         ctaLabel: "Open the member portal",
         ctaUrl: "https://portal.holden.health/login",
       },
@@ -174,7 +175,7 @@ async function sendPaymentPaidNotifications(
         firstName: "Kelsey",
         preheader: `${order.full_name}'s Holden Health payment has cleared.`,
         heading: "Payment confirmed. Time to welcome your new member.",
-        body: `${order.full_name}'s payment of ${dollars(order.amount_cents)} is confirmed.\n\nProgram: ${program?.name ?? "Group session"}\nPlan: ${order.plan_kind === "mini" ? `All classes · ${order.returning_member ? "returning" : "new"} member` : `${order.weekly_commitment} days per week`}\nEmail: ${order.email}\nPhone: ${order.phone}${classDetails ? `\n\n${classDetails}` : ""}\n\nTheir secure portal and intake link is being sent separately. Health answers will stay inside the protected admin portal.`,
+        body: `${order.full_name}'s payment of ${dollars(order.amount_cents)} is confirmed.\n\nProgram: ${program?.name ?? "Group session"}\nPlan: ${order.plan_kind === "mini" ? `All classes · ${order.returning_member ? "returning" : "new"} member` : `${order.weekly_commitment} days per week`}\nEmail: ${order.email}\nPhone: ${order.phone}${classDetails ? `\n\n${classDetails}` : ""}\n\n${existingReturningMember ? "They already have a reviewed intake on file, so their existing portal now has a short health check-in and the current class agreement." : "Their secure portal and intake link is being sent separately."} Health answers will stay inside the protected admin portal.`,
         ctaLabel: "Open the member list",
         ctaUrl: "https://portal.holden.health/admin/people",
       },
@@ -258,10 +259,20 @@ async function fulfillPaidCheckout(session: Stripe.Checkout.Session) {
   }
 
   if (order.weekly_commitment === 1) await syncPrivateClassSignup(order.id);
-  await sendPaymentPaidNotifications(admin, order);
+  // A returning member is anyone whose portal account already has an intake Kelsey reviewed,
+  // whether or not they ticked "returning member" at checkout.
+  const { data: claimedInvitation, error: claimError } = await admin.from("member_invitations")
+    .select("claimed_by").eq("session_id", order.session_id).eq("email", order.email).maybeSingle();
+  if (claimError) throw new Error("The member’s portal access could not be checked.");
+  const { data: priorIntake, error: priorError } = claimedInvitation?.claimed_by
+    ? await admin.from("member_intakes").select("enrollment_id").eq("member_id", claimedInvitation.claimed_by).not("reviewed_at", "is", null).limit(1).maybeSingle()
+    : { data: null, error: null };
+  if (priorError) throw new Error("The member’s prior intake could not be checked.");
+  const existingReturningMember = Boolean(claimedInvitation?.claimed_by && priorIntake);
+  await sendPaymentPaidNotifications(admin, order, existingReturningMember);
 
   if (!order.portal_invite_sent_at) {
-    await sendMemberPortalLink(order.email, order.full_name);
+    if (!existingReturningMember) await sendMemberPortalLink(order.email, order.full_name);
     const { error: inviteTimeError } = await admin.from("checkout_orders")
       .update({ portal_invite_sent_at: new Date().toISOString() })
       .eq("id", order.id)

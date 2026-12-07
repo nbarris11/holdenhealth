@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { intakeConditionalError, type IntakeResult } from "@/lib/intake-validation";
 import { sendTransactionalEmail } from "@/lib/email";
 import { captureServerEvent, captureServerException } from "@/lib/posthog-server";
@@ -8,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACKNOWLEDGMENT_VERSION = "2026-08-21-v1";
+const RETURNING_ACKNOWLEDGMENT_VERSION = "2026-11-04-returning-v1";
 
 const GOALS = new Set(["Get stronger", "Improve my fitness", "Lose body fat / change my body composition", "Improve my energy", "Improve my confidence", "Build healthier habits", "Get back into a consistent routine", "Improve mobility / movement", "Improve athletic performance", "Meet people and build community", "Other"]);
 const NUTRITION_SUPPORT = new Set(["Meal planning", "Portion awareness", "Protein / balanced meals", "Snacking", "Eating out", "Hydration", "Consistency", "Nothing right now", "Other"]);
@@ -197,4 +199,56 @@ export async function submitMemberIntake(formData: FormData): Promise<IntakeResu
     await captureServerException(error, auth.userId);
     return { error: "We couldn’t confirm the save. Retry to check whether your intake was received." };
   }
+}
+
+export async function submitReturningIntake(formData: FormData) {
+  const supabase = await createClient();
+  const { data: claims, error: authError } = await supabase.auth.getClaims();
+  if (authError || !claims?.claims?.sub) redirect("/login");
+  const memberId = claims.claims.sub;
+  const enrollmentId = text(formData, "enrollmentId", 40);
+  if (!UUID_PATTERN.test(enrollmentId)) redirect("/portal/intake?error=enrollment");
+  const back = `/portal/intake?enrollment=${enrollmentId}`;
+  const changes = text(formData, "healthChanges", 10);
+  const changeDetails = text(formData, "changeDetails", 2000);
+  const signedName = text(formData, "signedName", 140);
+  if (!["unchanged", "changed"].includes(changes) || (changes === "changed" && changeDetails.length < 10) || signedName.length < 2 || formData.get("acknowledgmentAccepted") !== "on") {
+    redirect(`${back}&error=returning-required`);
+  }
+
+  const { data: enrollment, error: enrollmentError } = await supabase.from("enrollments")
+    .select("id,member_id,status")
+    .eq("id", enrollmentId).eq("member_id", memberId).in("status", ["invited", "active"]).maybeSingle();
+  if (enrollmentError || !enrollment) redirect(`${back}&error=enrollment`);
+  const { data: prior, error: priorError } = await supabase.from("member_intakes")
+    .select("enrollment_id,responses,health_review_required,submitted_at")
+    .eq("member_id", memberId).not("reviewed_at", "is", null).neq("enrollment_id", enrollmentId)
+    .order("submitted_at", { ascending: false }).limit(1).maybeSingle();
+  if (priorError || !prior) redirect(`${back}&error=enrollment`);
+
+  const { error: saveError } = await supabase.from("member_intakes").insert({
+    enrollment_id: enrollmentId, member_id: memberId,
+    responses: { ...(prior.responses as Record<string, unknown>), renewal: {
+      previousEnrollmentId: prior.enrollment_id,
+      healthDetailsChanged: changes === "changed",
+      changeDetails: changes === "changed" ? changeDetails : "No changes reported",
+    } },
+    health_review_required: changes === "changed" || prior.health_review_required,
+    acknowledgment_version: RETURNING_ACKNOWLEDGMENT_VERSION,
+    signed_name: signedName,
+    signed_at: new Date().toISOString(),
+  });
+  if (saveError && saveError.code !== "23505") redirect(`${back}&error=save`);
+  if (!saveError) {
+    await sendTransactionalEmail("holdenhealth.coaching@gmail.com", `Returning member check-in from ${signedName}`, {
+      firstName: "Kelsey", preheader: "A returning member’s private update is ready to review.",
+      heading: "A returning member checked in.",
+      body: `${signedName} confirmed their prior intake for the new class session. ${changes === "changed" ? "They reported a change that needs your review." : "They reported no changes."}\n\nHealth details are only in the secure portal. Their current class agreement and payment still need to be completed before activation.`,
+      ctaLabel: "Review in the portal", ctaUrl: `https://portal.holden.health/admin/members/${enrollmentId}`,
+    }, { idempotencyKey: `returning-intake-admin-${enrollmentId}` });
+    await captureServerEvent(memberId, "member_intake_submitted", { acknowledgment_version: RETURNING_ACKNOWLEDGMENT_VERSION });
+  }
+  revalidatePath("/portal", "layout");
+  revalidatePath(`/admin/members/${enrollmentId}`);
+  redirect(back);
 }

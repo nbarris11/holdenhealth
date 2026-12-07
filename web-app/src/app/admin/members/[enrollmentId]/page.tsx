@@ -38,6 +38,7 @@ const messages: Record<string, { tone: "success" | "error"; text: string }> = {
 const sectionLabels: Record<string, string> = {
   about: "About", goals: "Goals", startingPoint: "Starting point", nutritionLifestyle: "Nutrition and lifestyle",
   healthSafety: "Health and safety", coachingExperience: "Coaching experience", commitment: "Commitment",
+  renewal: "Returning member check-in",
 };
 
 function answerLabel(value: string) {
@@ -144,7 +145,7 @@ export default async function MemberPage({ params, searchParams }: MemberPagePro
       <div className="section-heading"><div><span className="eyebrow">Private new member intake</span><h2>{intake ? (intake.reviewed_at ? "Reviewed" : "Ready for review") : "Not submitted yet"}</h2></div>{intake?.health_review_required ? <span className="status-pill warning">Health follow-up</span> : intake ? <span className="status-pill success">No health flag</span> : null}</div>
       {intake ? <>
         <p className="privacy-note"><strong>Private health information.</strong><span>Use these answers only to coach this member safely. Do not copy them into email.</span></p>
-        <div className="intake-admin-sections">{Object.entries((intake.responses ?? {}) as Record<string, Record<string, unknown>>).map(([section, answers]) => <details key={section} open={section === "healthSafety"}><summary>{sectionLabels[section] ?? answerLabel(section)}</summary><dl>{Object.entries(answers).map(([label, value]) => <div key={label}><dt>{answerLabel(label)}</dt><dd><AnswerValue value={value} /></dd></div>)}</dl></details>)}</div>
+        <div className="intake-admin-sections">{Object.entries((intake.responses ?? {}) as Record<string, Record<string, unknown>>).map(([section, answers]) => <details key={section} open={section === "healthSafety" || section === "renewal"}><summary>{sectionLabels[section] ?? answerLabel(section)}</summary><dl>{Object.entries(answers).map(([label, value]) => <div key={label}><dt>{answerLabel(label)}</dt><dd><AnswerValue value={value} /></dd></div>)}</dl></details>)}</div>
         <div className="signature-record"><strong>Signed by {intake.signed_name}</strong><span>{new Date(intake.signed_at).toLocaleString("en-US")} · acknowledgment {intake.acknowledgment_version}</span></div>
         {intake.reviewed_at ? <p className="notice success">Reviewed {new Date(intake.reviewed_at).toLocaleString("en-US")}.</p> : <form action={reviewMemberIntake}><input type="hidden" name="enrollmentId" value={enrollment.id} /><button className="button primary" type="submit" disabled={Boolean(enrollment.risk_agreement_required && !agreement)}>Mark reviewed and activate enrollment</button><p className="payment-note">This button requires payment to be marked paid, waived, or credited{enrollment.risk_agreement_required ? " and a signed class risk agreement" : ""}.</p></form>}
       </> : <p>The member will be prompted to complete the intake from their portal.</p>}

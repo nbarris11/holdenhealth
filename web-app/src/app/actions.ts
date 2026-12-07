@@ -311,11 +311,19 @@ export async function approveRegistrationRequest(formData: FormData) {
   const {data: request, error: readError} = await db.from("registration_requests").select("id,session_id,full_name,email,approved_amount_cents,setup_email_sent_at").eq("id", requestId).single();
   if (readError || !request) throw new Error("Approval saved, but the request could not be reloaded. Refresh before retrying.");
   if (!request.setup_email_sent_at) {
-    await prepareMemberPortalLink(request.email, request.full_name);
+    // A returning member is anyone whose portal account already has an intake Kelsey reviewed.
+    const { data: invitation, error: invitationError } = await db.from("member_invitations").select("claimed_by").eq("session_id", request.session_id).eq("email", request.email).maybeSingle();
+    if (invitationError) throw new Error("Approval saved, but portal access could not be checked. Refresh before retrying.");
+    const { data: priorIntake, error: priorError } = invitation?.claimed_by
+      ? await db.from("member_intakes").select("enrollment_id").eq("member_id", invitation.claimed_by).not("reviewed_at", "is", null).limit(1).maybeSingle()
+      : { data: null, error: null };
+    if (priorError) throw new Error("Approval saved, but prior intake could not be checked. Refresh before retrying.");
+    const existingReturningMember = Boolean(invitation?.claimed_by && priorIntake);
+    if (!existingReturningMember) await prepareMemberPortalLink(request.email, request.full_name);
     const sent = await sendTransactionalEmail(request.email, "Your Holden Health registration is approved", {
-      firstName: request.full_name.trim().split(/\s+/)[0] || "there", preheader: "Your agreed price and private setup link are ready.", heading: "Your place is approved.",
-      body: `Your agreed program price is $${((request.approved_amount_cents ?? 0) / 100).toFixed(2)}. Please arrange payment with Kelsey by Venmo, cash, or check before your first class. No online payment fee applies. Payment remains pending until Kelsey records it.\n\nOpen your private portal below to complete your intake. Kelsey will confirm you are ready to participate after reviewing your intake and payment.`,
-      ctaLabel: "Sign in to my private portal", ctaUrl: "https://portal.holden.health/login",
+      firstName: request.full_name.trim().split(/\s+/)[0] || "there", preheader: existingReturningMember ? "Your place and agreed price are confirmed." : "Your agreed price and private setup link are ready.", heading: "Your place is approved.",
+      body: `Your agreed program price is $${((request.approved_amount_cents ?? 0) / 100).toFixed(2)}. Please arrange payment with Kelsey by Venmo, cash, or check before your first class. No online payment fee applies. Payment remains pending until Kelsey records it.\n\n${existingReturningMember ? "Your existing Holden Health portal is ready for this session. Sign in to confirm whether your health details have changed and sign this session’s class agreement. You do not need to repeat the full new-member intake." : "Open your private portal below to complete your intake. Kelsey will confirm you are ready to participate after reviewing your intake and payment."}`,
+      ctaLabel: existingReturningMember ? "Open my existing portal" : "Sign in to my private portal", ctaUrl: "https://portal.holden.health/login",
     }, {idempotencyKey: `priced-registration-${request.id}`});
     if (sent) await db.from("registration_requests").update({setup_email_sent_at: new Date().toISOString()}).eq("id", requestId);
     else { revalidateHub(); redirect(`/admin/people?program=${request.session_id}&approval=email-failed#requests`); }

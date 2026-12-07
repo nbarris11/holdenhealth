@@ -7,6 +7,7 @@ import { memberEnrollments } from "@/lib/member-enrollments";
 import { chooseEnrollment } from "@/lib/member-session";
 import { detroitToday } from "@/lib/challenge";
 import RiskAgreementForm from "@/components/risk-agreement-form";
+import { submitReturningIntake } from "./actions";
 
 type IntakePageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -18,6 +19,7 @@ const errorMessages: Record<string, string> = {
   age: "Direct enrollment is currently available to adults age 18 or older.",
   "already-submitted": "This intake has already been submitted.",
   save: "We could not save your intake. Please try again.",
+  "returning-required": "Choose whether anything has changed, explain any changes, and sign the confirmation.",
 };
 
 function Checkboxes({ name, options }: { name: string; options: string[] }) {
@@ -45,9 +47,10 @@ export default async function IntakePage({ searchParams }: IntakePageProps) {
     supabase.from("profiles").select("full_name,phone").eq("id", auth.userId).maybeSingle(),
     enrollment ? supabase.from("member_intakes").select("submitted_at,reviewed_at,health_review_required,responses").eq("enrollment_id", enrollment.id).maybeSingle() : Promise.resolve({ data: null, error: null }),
     enrollment?.risk_agreement_required ? supabase.from("risk_agreements").select("id,signed_at").eq("enrollment_id", enrollment.id).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    enrollment ? supabase.from("member_intakes").select("enrollment_id,submitted_at").eq("member_id", auth.userId).not("reviewed_at", "is", null).neq("enrollment_id", enrollment.id).order("submitted_at", { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
   if (results.some(result => result.error)) throw new Error("Your intake could not be loaded. Please try again.");
-  const [{ data: profile }, { data: intake }, { data: agreement }] = results;
+  const [{ data: profile }, { data: intake }, { data: agreement }, { data: priorIntake }] = results;
   const program = enrollment?.sessions as unknown as { name: string } | null;
   const submitted = Boolean(intake);
   const error = typeof params.error === "string" ? params.error : "";
@@ -59,6 +62,21 @@ export default async function IntakePage({ searchParams }: IntakePageProps) {
     return <main className="app-shell intake-shell"><header className="app-header"><div><span className="eyebrow">Step 2 of 2 · Class setup</span><h1>Assumption of Risk</h1><p className="lede">Your class intake was saved. Please read and sign the separate group class agreement before Kelsey activates your enrollment.</p></div></header><RiskAgreementForm context="group_class" subjectId={enrollment.id} defaults={{ clientName: profile?.full_name || "", phone: profile?.phone || about.contactPhone || "", email: auth.email || "", emergencyContact: about.emergencyContact || "", preferredCommunication: about.preferredCommunication || "" }} /></main>;
   }
   if (submitted) return <main className="auth-shell"><section className="auth-card"><BrandLogo className="wordmark" href="/portal" /><span className="eyebrow">Intake submitted</span><h1>Thank you for being honest.</h1><p className="lede">{intake?.reviewed_at ? "Kelsey has reviewed your intake. Check Classes & membership for your payment and participation status." : "Kelsey will review your answers before you participate. If she needs clarification, she’ll reach out privately."}</p>{intake?.health_review_required ? <div className="soft-note"><strong>A conversation is the next step.</strong><p>One or more health answers needs review before participation. This does not automatically prevent you from joining.</p></div> : null}{enrollment.risk_agreement_required && agreement && <p>Your class Assumption of Risk was signed and saved.</p>}<div className="button-row"><Link className="button primary" href="/portal/progress#story-goal">Start my progress story</Link><Link className="button secondary" href={`/portal/session${enrollment ? `?enrollment=${enrollment.id}` : ""}`}>Return to your portal</Link></div></section></main>;
+
+  if (priorIntake) return <main className="app-shell intake-shell">
+    <header className="app-header"><div><span className="eyebrow">Returning member · Step 1 of 2</span><h1>A quick check-in for your new session.</h1><p className="lede">Your earlier intake is on file. Tell Kelsey if your health, medications, injuries, or exercise precautions have changed since then. After this, you’ll sign the current class agreement.</p></div></header>
+    {error ? <p className="notice error" role="alert">{errorMessages[error] ?? errorMessages.save}</p> : null}
+    <form className="stack-form panel" action={submitReturningIntake}>
+      <input type="hidden" name="enrollmentId" value={enrollment.id} />
+      <p>Your previous intake was submitted {new Date(priorIntake.submitted_at).toLocaleDateString("en-US")}. Kelsey can still review it privately.</p>
+      <fieldset><legend>Has anything changed that could affect exercise or coaching?</legend><label className="check-label"><input type="radio" name="healthChanges" value="unchanged" required /> No, my health details are still current</label><label className="check-label"><input type="radio" name="healthChanges" value="changed" required /> Yes, I need to tell Kelsey about a change</label></fieldset>
+      <label>If something changed, describe it here<textarea name="changeDetails" maxLength={2000} rows={4} placeholder="Injuries, health conditions, medications, or exercise precautions" /></label>
+      <label className="check-label"><input name="acknowledgmentAccepted" type="checkbox" required /> I confirm that my earlier answers are still accurate except for any changes I wrote above, and I will tell Kelsey about future changes that may affect exercise.</label>
+      <label>Type your full name to sign this update<input name="signedName" autoComplete="name" maxLength={140} required /></label>
+      <button className="button primary" type="submit">Save check-in and review class agreement</button>
+    </form>
+    <Link className="button secondary" href={`/portal/session?enrollment=${enrollment.id}`}>Return to my portal</Link>
+  </main>;
 
   return <main className="app-shell intake-shell">
     <header className="app-header"><div><span className="eyebrow">Holden Health · New member intake</span><h1>Help Kelsey understand where you’re starting.</h1><p className="lede">There are no right or wrong answers. Be honest and realistic about where you are today.</p></div><Link className="button secondary" href={`/portal/session?enrollment=${enrollment.id}`}>Return to portal</Link></header>
