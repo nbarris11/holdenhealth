@@ -37,3 +37,16 @@ test('habit choices require three distinct short labels and permit later additio
   assert.equal(exports.cleanHabits(['Walk', 'walk', 'Sleep']), null);
   assert.equal(exports.cleanHabits(['Walk', 'Sleep']), null);
 });
+
+test('invited and active members can check off habits; finished or withdrawn cannot', () => {
+  // Members stay "invited" until Kelsey reviews their intake; the database already lets them save checkmarks.
+  assert.equal(exports.canTrackHabits('invited'), true);
+  assert.equal(exports.canTrackHabits('active'), true);
+  for (const status of ['completed', 'withdrawn', 'prospect', '', undefined]) assert.equal(exports.canTrackHabits(status), false);
+});
+
+test('saving a checkmark uses the shared tracking rule, not an active-only check', () => {
+  const actions = fs.readFileSync(new URL('../src/app/portal/habits/actions.ts', import.meta.url), 'utf8');
+  assert.match(actions, /canTrackHabits\(context\.enrollment\.status\)/);
+  assert.doesNotMatch(actions, /enrollment\.status !== "active"/);
+});

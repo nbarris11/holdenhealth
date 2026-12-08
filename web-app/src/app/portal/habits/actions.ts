@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { verifySession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { detroitToday, isUuid, validDate } from "@/lib/challenge";
-import { cleanHabits, weekDates } from "@/lib/class-habits";
+import { canTrackHabits, cleanHabits, weekDates } from "@/lib/class-habits";
 
 async function memberEnrollment(enrollmentId: string, relationshipId = "") {
   const auth = await verifySession();
@@ -61,7 +61,7 @@ export async function setHabitMark(input: { weekId: string; day: string; habitIn
   if (error || !week) return {error: "That habit week could not be found."};
   const context = await memberEnrollment(week.enrollment_id || "", week.relationship_id || "");
   const dates = context && weekDates(context.session.starts_on, context.session.ends_on, week.week_number);
-  if (!context || context.enrollment.status !== "active" || !dates || input.day < dates.start || input.day > dates.end || input.day > detroitToday() || input.habitIndex < 0 || input.habitIndex >= week.habits.length) return {error: "Choose an eligible day in your active program."};
+  if (!context || !canTrackHabits(context.enrollment.status) || !dates || input.day < dates.start || input.day > dates.end || input.day > detroitToday() || input.habitIndex < 0 || input.habitIndex >= week.habits.length) return {error: "Choose an eligible day in your active program."};
   const result = await db.rpc("set_weekly_habit_mark", {p_week_id: week.id, p_version: input.version ?? 1, p_day: input.day, p_index: input.habitIndex, p_checked: input.checked});
   if (result.error) return { error: "That checkmark did not save. Please try again." };
   queueCoachActivityDelivery();

@@ -12,6 +12,12 @@ export function weekDates(startsOn: string, endsOn: string, weekNumber: number) 
   return { start: calendarStart < startsOn ? startsOn : calendarStart, end: calendarEnd < endsOn ? calendarEnd : endsOn };
 }
 
+// Members stay "invited" until Kelsey reviews their intake, and they track habits from day one.
+// Matches the class_habit_marks insert/delete policies in the database.
+export function canTrackHabits(status: string | null | undefined) {
+  return status === "invited" || status === "active";
+}
+
 export function currentHabitWeek(startsOn: string, endsOn: string, today: string) {
   if (today < startsOn) return 1;
   let lastWeek = 1;
