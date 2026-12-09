@@ -125,6 +125,9 @@ export const websitePages: WebsitePageConfig[] = [
   simplePage("wednesday-reset", "Wednesday Reset", "/wednesday-reset.html", "The free Wednesday Reset signup page."),
   simplePage("quiz", "Find Your Next Step Quiz", "/quiz.html", "The website coaching quiz."),
   simplePage("recipes", "Recipes", "/recipes.html", "The recipe library."),
+  simplePage("resources", "Resources", "/resources.html", "The free guides and articles hub."),
+  simplePage("beginner-classes", "What to Expect at Your First Class", "/beginner-fitness-classes.html", "A first group class from warm-up to stretch, what to bring, and how to start."),
+  simplePage("group-vs-personal-training", "Group Fitness vs. Personal Training", "/group-vs-personal-training.html", "A side-by-side comparison of group classes and personal training."),
   simplePage("strength-workout", "20-Minute Strength Workout", "/20-minute-strength-workout.html", "A free full-body strength workout."),
   simplePage("first-training-session", "Your First Personal Training Session", "/first-personal-training-session.html", "Preparing for personal training with Kelsey in Plymouth."),
   simplePage("online-trainer-vs-app", "Online Personal Trainer vs. Workout App", "/online-personal-trainer-vs-workout-app.html", "A guide to choosing the right amount of coaching support."),
@@ -141,6 +144,18 @@ export const websitePages: WebsitePageConfig[] = [
 
 
 const seoDefaults: Record<string, {seo_title:string;seo_description:string}> = {
+  "/beginner-fitness-classes.html": {
+    "seo_title": "Beginner Fitness Classes in Plymouth, MI | Holden Health",
+    "seo_description": "New to group fitness? See what a 60-minute class with Kelsey in Plymouth looks like from warm-up to stretch, what to wear and bring, what if you can't keep up, and what it costs."
+  },
+  "/group-vs-personal-training.html": {
+    "seo_title": "Group Fitness vs. Personal Training in Plymouth, MI | Holden Health",
+    "seo_description": "Group fitness or personal training? Compare cost ($13–18 per class vs. $100 per session), attention, workouts and scheduling with Kelsey Holden in Plymouth, MI."
+  },
+  "/resources.html": {
+    "seo_title": "Free Fitness & Nutrition Resources | Holden Health",
+    "seo_description": "Free, practical guides from coach Kelsey Holden: beginner strength training, a 20-minute workout, protein without tracking, eating out, and getting back on track."
+  },
   "/wednesday-reset.html": {
     "seo_title": "Free Wednesday Reset | Get Back on Track",
     "seo_description": "Build a free 60-second fitness and nutrition reset from Holden Health. Get a small, realistic plan for a week that went sideways. No email required."

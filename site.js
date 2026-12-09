@@ -37,6 +37,7 @@
     '/': 'homepage', '/index.html': 'homepage', '/coaching.html': 'coaching', '/fitness-coaching.html': 'training',
     '/about.html': 'about', '/resources.html': 'resources', '/contact.html': 'contact', '/nutrition-coaching.html': 'nutrition',
     '/404.html': 'not-found', '/personal-training.html': 'personal-training', '/backup-plan.html': 'backup-plan', '/book.html': 'booking', '/wednesday-reset.html': 'wednesday-reset', '/quiz.html': 'quiz', '/recipes.html': 'recipes',
+    '/beginner-fitness-classes.html': 'beginner-classes', '/group-vs-personal-training.html': 'group-vs-personal-training',
     '/first-personal-training-session.html': 'first-training-session', '/online-personal-trainer-vs-workout-app.html': 'online-trainer-vs-app',
     '/20-minute-strength-workout.html': 'strength-workout', '/beginners-guide-to-lifting.html': 'lifting-guide',
     '/get-back-on-track.html': 'back-on-track', '/protein-habit.html': 'protein-habit',

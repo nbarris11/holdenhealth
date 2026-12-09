@@ -22,3 +22,14 @@ test('every editor text field has a matching hook in its page',()=>{
   }
  }
 });
+
+test('every page in the sitemap can be opened in the website editor',()=>{
+ const site=fs.readFileSync('site.js','utf8');
+ const paths=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>https:\/\/www\.holden\.health(\/[^<]*)<\/loc>/g)].map(m=>m[1]);
+ assert.ok(paths.length>10);
+ for(const pathname of paths){
+  const page=websitePages.find(p=>p.pathname===pathname);
+  assert.ok(page,`${pathname} is missing from the editor page list`);
+  assert.ok(site.includes(`'${pathname}': '${page.key}'`),`${pathname} is missing from site.js managedPagePaths as '${page.key}'`);
+ }
+});
