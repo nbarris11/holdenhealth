@@ -59,11 +59,10 @@ export async function deliverChatPush() {
     if (room.session_id) {
       const { data: members, error } = await db
         .from("enrollments")
-        .select("member_id,payment_records!inner(status,amount_cents)")
+        .select("member_id,payment_records!inner(status)")
         .eq("session_id", room.session_id)
-        .in("status", ["active", "completed"])
-        .eq("payment_records.status", "paid")
-        .gt("payment_records.amount_cents", 0);
+        .in("status", ["invited", "active", "completed"])
+        .in("payment_records.status", ["paid", "waived", "credited"]);
       if (error) continue;
       members?.forEach((m) => recipients.add(m.member_id));
     }
