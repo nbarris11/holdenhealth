@@ -144,7 +144,7 @@ export async function setAttendanceSelection(formData: FormData) {
   const meetingId = uuidField(formData, "meetingId");
   const selected = formData.get("selected") === "true";
   const supabase = await createClient();
-  const { data: enrollment } = await supabase.from("enrollments").select("id,session_id,status").eq("id", enrollmentId).eq("member_id", session.userId).eq("status", "active").maybeSingle();
+  const { data: enrollment } = await supabase.from("enrollments").select("id,session_id,status").eq("id", enrollmentId).eq("member_id", session.userId).in("status", ["invited", "active"]).maybeSingle();
   if (!enrollment) throw new Error("This enrollment is not active.");
   const { data: meeting } = await supabase.from("class_meetings").select("id,title,starts_at,is_zoom,cancelled").eq("id", meetingId).eq("session_id", enrollment.session_id).maybeSingle();
   if (!meeting) throw new Error("That class is not part of your session.");

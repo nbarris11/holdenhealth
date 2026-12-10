@@ -24,6 +24,12 @@ export function classVisible(meeting: { ends_at: string }, now: number) {
   return Date.parse(meeting.ends_at) + 15 * 60_000 >= now;
 }
 
+// Members stay "invited" until Kelsey reviews their intake; they still RSVP for the classes they can attend.
+// Matches the attendance_selections insert/delete policies in the database.
+export function canBookClasses(status: string | null | undefined) {
+  return status === "invited" || status === "active";
+}
+
 export function sundayFor(day: string) {
   const date = new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + (7 - date.getUTCDay()) % 7);

@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { memberEnrollments } from "@/lib/member-enrollments";
-import { chooseEnrollment, sessionPhase, sessionWeek, classVisible, ARRIVAL_DIRECTIONS } from "@/lib/member-session";
+import { chooseEnrollment, sessionPhase, sessionWeek, classVisible, canBookClasses, ARRIVAL_DIRECTIONS } from "@/lib/member-session";
 import { detroitToday } from "@/lib/challenge";
 
 type SessionSummary = {
@@ -188,9 +188,10 @@ export default async function SessionPage({ searchParams }: { searchParams: Prom
                           </dl>
                           <p>{detailText}</p>
                           {!meeting.cancelled && meeting.is_zoom && selected && zoomLink ? <a className="member-calendar-zoom-link" href={zoomLink} target="_blank" rel="noreferrer">Join Zoom class ↗</a> : null}
-                          {!meeting.cancelled && meeting.is_zoom && selected && !zoomLink && <p role="status">Your place is saved. The Zoom link is not available yet. Check this class again before it starts, or <a href="mailto:HoldenHealth.Coaching@gmail.com?subject=My%20class%20Zoom%20link">ask Kelsey for the link</a>.</p>}
+                          {!meeting.cancelled && meeting.is_zoom && selected && !zoomLink && enrollment.status !== "active" && <p role="status">Your place is saved. Your Zoom link will appear here once Kelsey approves your intake.</p>}
+                          {!meeting.cancelled && meeting.is_zoom && selected && !zoomLink && enrollment.status === "active" && <p role="status">Your place is saved. The Zoom link is not available yet. Check this class again before it starts, or <a href="mailto:HoldenHealth.Coaching@gmail.com?subject=My%20class%20Zoom%20link">ask Kelsey for the link</a>.</p>}
                           {!meeting.is_zoom && !meeting.cancelled && <p>{ARRIVAL_DIRECTIONS}</p>}
-                          {!isMemberPreview && !meeting.cancelled && Date.parse(meeting.starts_at) > now && enrollment.status === "active" ? <form className="member-calendar-booking" action={setAttendanceSelection}>
+                          {!isMemberPreview && !meeting.cancelled && Date.parse(meeting.starts_at) > now && canBookClasses(enrollment.status) ? <form className="member-calendar-booking" action={setAttendanceSelection}>
                             <input type="hidden" name="enrollmentId" value={enrollment.id} />
                             <input type="hidden" name="returnTo" value={sessionHref} />
                             <input type="hidden" name="meetingId" value={meeting.id} />
