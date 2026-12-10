@@ -9,8 +9,8 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 const enrollmentId = '11111111-1111-4111-8111-111111111111';
 const memberId = '22222222-2222-4222-8222-222222222222';
 
-function setup({ owner = memberId, prior = true, flagged = true } = {}) {
-  const inserts = [], emails = [];
+function setup({ owner = memberId, prior = true, flagged = true, approves = false } = {}) {
+  const inserts = [], emails = [], approvals = [];
   const db = {
     auth: { getClaims: async () => ({ data: { claims: { sub: memberId } }, error: null }) },
     from(table) {
@@ -38,11 +38,12 @@ function setup({ owner = memberId, prior = true, flagged = true } = {}) {
         '@/lib/email': { sendTransactionalEmail: async (...args) => { emails.push(args); return true; } },
         '@/lib/posthog-server': { captureServerEvent: async () => {}, captureServerException: async () => {} },
         '@/lib/supabase/server': { createClient: async () => db },
+        '@/lib/returning-approval': { autoApproveReturningMember: async id => { approvals.push(id); return approves; } },
       }[name] ?? (() => { throw Error(`Unexpected import: ${name}`); })();
     },
     FormData,
   });
-  return { action: exports.submitReturningIntake, inserts, emails };
+  return { action: exports.submitReturningIntake, inserts, emails, approvals };
 }
 
 test('returning check-in records fresh confirmation and flags reported changes for coach review', async () => {
@@ -86,4 +87,32 @@ test('member with a reviewed intake on file gets the short check-in even without
   await assert.rejects(action(form), /redirect:.*portal\/intake\?enrollment=[^&]*$/);
   assert.equal(inserts.length, 1);
   assert.equal(inserts[0].responses.renewal.healthDetailsChanged, false);
+});
+
+function checkIn(changes) {
+  const form = new FormData();
+  form.set('enrollmentId', enrollmentId);
+  form.set('healthChanges', changes);
+  if (changes === 'changed') form.set('changeDetails', 'My knee injury has changed since October.');
+  form.set('signedName', 'Returning Member');
+  form.set('acknowledgmentAccepted', 'on');
+  return form;
+}
+
+test('a "nothing changed" check-in tries automatic approval and tells Kelsey the outcome', async () => {
+  const approved = setup({ approves: true });
+  await assert.rejects(approved.action(checkIn('unchanged')), /redirect:/);
+  assert.deepEqual(approved.approvals, [enrollmentId]);
+  assert.match(JSON.stringify(approved.emails[0]), /approved automatically\. Nothing else to do/);
+
+  const waiting = setup({ approves: false });
+  await assert.rejects(waiting.action(checkIn('unchanged')), /redirect:/);
+  assert.match(JSON.stringify(waiting.emails[0]), /as soon as you mark their payment as received/);
+});
+
+test('a reported change is never approved automatically; Kelsey reviews it', async () => {
+  const { action, approvals, emails } = setup({ approves: true });
+  await assert.rejects(action(checkIn('changed')), /redirect:/);
+  assert.deepEqual(approvals, []);
+  assert.match(JSON.stringify(emails[0]), /needs your review/);
 });

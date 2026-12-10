@@ -6,6 +6,7 @@ import { intakeConditionalError, type IntakeResult } from "@/lib/intake-validati
 import { sendTransactionalEmail } from "@/lib/email";
 import { captureServerEvent, captureServerException } from "@/lib/posthog-server";
 import { createClient } from "@/lib/supabase/server";
+import { autoApproveReturningMember } from "@/lib/returning-approval";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACKNOWLEDGMENT_VERSION = "2026-08-21-v1";
@@ -240,10 +241,16 @@ export async function submitReturningIntake(formData: FormData) {
   });
   if (saveError && saveError.code !== "23505") redirect(`${back}&error=save`);
   if (!saveError) {
+    // Nothing changed + payment already approved + agreement on file: approved right away.
+    const approved = changes === "unchanged" && await autoApproveReturningMember(enrollmentId);
     await sendTransactionalEmail("holdenhealth.coaching@gmail.com", `Returning member check-in from ${signedName}`, {
-      firstName: "Kelsey", preheader: "A returning member’s private update is ready to review.",
+      firstName: "Kelsey", preheader: changes === "changed" ? "A returning member reported a change to review." : "A returning member checked in.",
       heading: "A returning member checked in.",
-      body: `${signedName} confirmed their prior intake for the new class session. ${changes === "changed" ? "They reported a change that needs your review." : "They reported no changes."}\n\nHealth details are only in the secure portal. Their current class agreement and payment still need to be completed before activation.`,
+      body: `${signedName} confirmed their earlier intake for the new class session. ${changes === "changed"
+        ? "They reported a change that needs your review. Approve them from their member page once you’ve looked at it."
+        : approved
+          ? "They reported no changes and their payment is already approved, so they’re now approved automatically. Nothing else to do."
+          : "They reported no changes. They’ll be approved automatically as soon as you mark their payment as received."}\n\nHealth details are only in the secure portal.`,
       ctaLabel: "Review in the portal", ctaUrl: `https://portal.holden.health/admin/members/${enrollmentId}`,
     }, { idempotencyKey: `returning-intake-admin-${enrollmentId}` });
     await captureServerEvent(memberId, "member_intake_submitted", { acknowledgment_version: RETURNING_ACKNOWLEDGMENT_VERSION });

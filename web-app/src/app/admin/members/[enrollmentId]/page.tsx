@@ -5,6 +5,7 @@ import { startMemberPreview } from "@/app/admin/preview-actions";
 import { verifyAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { classAgreementOnFile } from "@/lib/class-agreement";
 import RiskAgreementAdmin, { type SavedRiskAgreement } from "@/components/risk-agreement-admin";
 import AdminClassTimes from "@/components/admin-class-times";
 
@@ -15,6 +16,7 @@ type MemberPageProps = {
 
 const messages: Record<string, { tone: "success" | "error"; text: string }> = {
   saved: { tone: "success", text: "Member changes saved." },
+  "auto-approved": { tone: "success", text: "Payment saved. This returning member’s check-in reported no changes, so they’re now approved and we emailed them." },
   "profile-save-failed": { tone: "error", text: "The member’s contact details did not save. Please try again." },
   "email-save-failed": { tone: "error", text: "That email could not be saved. It may already belong to another account." },
   "enrollment-save-failed": { tone: "error", text: "The enrollment change did not save. Please try again." },
@@ -73,7 +75,7 @@ export default async function MemberPage({ params, searchParams }: MemberPagePro
     supabase.from("member_intakes").select("responses,health_review_required,acknowledgment_version,signed_name,signed_at,submitted_at,reviewed_at").eq("enrollment_id", enrollment.id).maybeSingle(),
     supabase.from("check_ins").select("id,week_number,went_well,did_not_go_well,upcoming_goal,support_needed,submitted_at,reviewed_at,coach_response").eq("enrollment_id", enrollment.id).order("submitted_at", { ascending: false }),
     supabase.from("coaching_relationships").select("id,status").eq("member_id", enrollment.member_id).maybeSingle(),
-    enrollment.risk_agreement_required ? supabase.from("risk_agreements").select("id,document_version,document_text,printed_name,signature,signed_on,signed_at,acknowledgments,representative_name,representative_signed_on,representative_signed_at").eq("enrollment_id", enrollment.id).maybeSingle() : Promise.resolve({ data: null }),
+    enrollment.risk_agreement_required ? classAgreementOnFile(supabase, enrollment.member_id, "id,enrollment_id,document_version,document_text,printed_name,signature,signed_on,signed_at,acknowledgments,representative_name,representative_signed_on,representative_signed_at") : Promise.resolve({ data: null }),
   ]);
   const session = enrollment.sessions as unknown as { name: string; new_member_price_cents: number; two_day_price_cents: number | null } | null;
   const fallbackAmount = session?.two_day_price_cents ?? session?.new_member_price_cents ?? 0;
@@ -150,6 +152,7 @@ export default async function MemberPage({ params, searchParams }: MemberPagePro
         {intake.reviewed_at ? <p className="notice success">Reviewed {new Date(intake.reviewed_at).toLocaleString("en-US")}.</p> : <form action={reviewMemberIntake}><input type="hidden" name="enrollmentId" value={enrollment.id} /><button className="button primary" type="submit" disabled={Boolean(enrollment.risk_agreement_required && !agreement)}>Mark reviewed and activate enrollment</button><p className="payment-note">This button requires payment to be marked paid, waived, or credited{enrollment.risk_agreement_required ? " and a signed class risk agreement" : ""}.</p></form>}
       </> : <p>The member will be prompted to complete the intake from their portal.</p>}
     </section>
+    {enrollment.risk_agreement_required && agreement && (agreement as { enrollment_id?: string | null }).enrollment_id !== enrollment.id ? <p className="notice success">One signed class agreement covers every session. This member’s agreement was signed for an earlier session and is shown below.</p> : null}
     {enrollment.risk_agreement_required && <RiskAgreementAdmin agreement={agreement as SavedRiskAgreement | null} context="group_class" subjectId={enrollment.id} memberId={enrollment.member_id} />}
     <section className="workspace-section member-checkins-section">
       <div className="section-heading"><div><span className="eyebrow">Weekly coaching</span><h2>Past check-ins</h2></div><p>Weekly check-ins have ended. Earlier answers stay here for reference.</p></div>

@@ -11,6 +11,8 @@ import { prepareMemberPortalLink, sendMemberPortalLink, sendTransactionalEmail }
 import { getStripe } from "@/lib/stripe";
 import { captureServerEvent, distinctIdForValue } from "@/lib/posthog-server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { classAgreementOnFile } from "@/lib/class-agreement";
+import { autoApproveReturningMember } from "@/lib/returning-approval";
 import { createClient } from "@/lib/supabase/server";
 import { createScheduledZoomMeeting } from "@/lib/zoom";
 import { programMeetingDates, type ProgramFormat } from "@/lib/program-schedule";
@@ -323,7 +325,7 @@ export async function approveRegistrationRequest(formData: FormData) {
     if (!existingReturningMember) await prepareMemberPortalLink(request.email, request.full_name);
     const sent = await sendTransactionalEmail(request.email, "Your Holden Health registration is approved", {
       firstName: request.full_name.trim().split(/\s+/)[0] || "there", preheader: existingReturningMember ? "Your place and agreed price are confirmed." : "Your agreed price and private setup link are ready.", heading: "Your place is approved.",
-      body: `Your agreed program price is $${((request.approved_amount_cents ?? 0) / 100).toFixed(2)}. Please arrange payment with Kelsey by Venmo, cash, or check before your first class. No online payment fee applies. Payment remains pending until Kelsey records it.\n\n${existingReturningMember ? "Your existing Holden Health portal is ready for this session. Sign in to confirm whether your health details have changed and sign this session’s class agreement. You do not need to repeat the full new-member intake." : "Open your private portal below to complete your intake. Kelsey will confirm you are ready to participate after reviewing your intake and payment."}`,
+      body: `Your agreed program price is $${((request.approved_amount_cents ?? 0) / 100).toFixed(2)}. Please arrange payment with Kelsey by Venmo, cash, or check before your first class. No online payment fee applies. Payment remains pending until Kelsey records it.\n\n${existingReturningMember ? "Your existing Holden Health portal is ready for this session. Sign in and answer one quick question about whether anything has changed. You do not need to repeat the intake or sign the class agreement again." : "Open your private portal below to complete your intake. Kelsey will confirm you are ready to participate after reviewing your intake and payment."}`,
       ctaLabel: existingReturningMember ? "Open my existing portal" : "Sign in to my private portal", ctaUrl: "https://portal.holden.health/login",
     }, {idempotencyKey: `priced-registration-${request.id}`});
     if (sent) await db.from("registration_requests").update({setup_email_sent_at: new Date().toISOString()}).eq("id", requestId);
@@ -853,9 +855,11 @@ export async function updateEnrollmentAndPayment(formData: FormData) {
     entity_id: enrollmentId,
     details: { member_id: enrollment.member_id, enrollment_status: enrollmentStatus, payment_status: paymentStatus },
   });
+  // Kelsey approving the payment is the last step for a returning member whose check-in reported no changes.
+  const autoApproved = await autoApproveReturningMember(enrollmentId);
   revalidateHub();
   revalidatePath(`/admin/members/${enrollmentId}`);
-  redirect(`/admin/members/${enrollmentId}?message=saved`);
+  redirect(`/admin/members/${enrollmentId}?message=${autoApproved ? "auto-approved" : "saved"}`);
 }
 
 export async function refundOnlinePayment(formData: FormData) {
@@ -958,12 +962,12 @@ export async function reviewMemberIntake(formData: FormData) {
   const admin = await verifyAdmin();
   const enrollmentId = uuidField(formData, "enrollmentId");
   const supabase = await createClient();
-  const [{ data: intake, error: intakeLookupError }, { data: payment }, { data: enrollment }, { data: agreement }] = await Promise.all([
+  const [{ data: intake, error: intakeLookupError }, { data: payment }, { data: enrollment }] = await Promise.all([
     supabase.from("member_intakes").select("enrollment_id,member_id,reviewed_at").eq("enrollment_id", enrollmentId).maybeSingle(),
     supabase.from("payment_records").select("status").eq("enrollment_id", enrollmentId).maybeSingle(),
-    supabase.from("enrollments").select("risk_agreement_required").eq("id", enrollmentId).maybeSingle(),
-    supabase.from("risk_agreements").select("id").eq("enrollment_id", enrollmentId).maybeSingle(),
+    supabase.from("enrollments").select("member_id,risk_agreement_required").eq("id", enrollmentId).maybeSingle(),
   ]);
+  const agreement = enrollment?.risk_agreement_required ? (await classAgreementOnFile(supabase, enrollment.member_id, "id")).data : null;
   if (intakeLookupError) redirect(`/admin/members/${enrollmentId}?message=intake-review-failed`);
   if (!intake) redirect(`/admin/members/${enrollmentId}?message=intake-missing`);
   if (enrollment?.risk_agreement_required && !agreement) redirect(`/admin/members/${enrollmentId}?message=agreement-required`);
