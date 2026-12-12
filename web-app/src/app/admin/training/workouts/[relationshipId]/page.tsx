@@ -8,6 +8,8 @@ import WorkoutBuilder from "@/app/admin/challenges/workout-builder";
 import { LibraryPicker } from "@/app/admin/challenges/library-controls";
 import { ArchiveForm } from "@/app/admin/challenges/forms";
 import { displayExerciseLoad, type ExerciseLoad } from "@/lib/exercise-loads";
+import { commentsByLog, minutesLabel, workoutCommentRows } from "@/lib/workout-comments";
+import WorkoutLogComments from "@/components/workout-log-comments";
 
 import "@/app/challenge/style.css";
 
@@ -35,6 +37,9 @@ export default async function PersonalWorkouts({ params, searchParams }: {
   const workouts = (workoutResult.data ?? []) as Workout[];
   const repeatSource = repeatId && isUuid(repeatId) ? workouts.find(w => w.id === repeatId) : undefined;
   const template = repeatSource ? repeatTemplate(repeatSource) : templateResult.data ? cleanLibraryContent("workout", templateResult.data.content)?.template : undefined;
+  const recent = (logResult.data ?? []).slice(0, 100);
+  const { comments, failed: commentsFailed } = workoutCommentRows(recent.length ? await db.from("workout_log_comments").select("*").in("log_id", recent.map(log => log.id)) : { data: [], error: null });
+  const threads = commentsByLog(comments);
   const progression = new Map<string, { title: string; entries: { date: string; load: ExerciseLoad }[] }>();
   for (const log of [...(logResult.data ?? [])].reverse()) {
     if (!Array.isArray(log.exercise_loads)) continue;
@@ -76,11 +81,13 @@ export default async function PersonalWorkouts({ params, searchParams }: {
     <section className="panel" id="check-ins">
       <h2>Recent workout check-ins</h2>
       <p>Members’ latest 100 completed and partial sessions appear here.</p>
-      {(logResult.data ?? []).slice(0, 100).map(log => <article className="soft-note" key={log.id}>
+      {commentsFailed && <p className="soft-note" role="status">Comments could not load. Refresh to try again.</p>}
+      {recent.map(log => <article className="soft-note" key={log.id}>
         <strong>{log.workout_title}</strong>
-        <p>{new Date(log.completed_at).toLocaleDateString("en-US", { timeZone: "America/Detroit" })} · {log.status === "completed" ? "Completed" : "Partial"} · {Math.round(log.elapsed_seconds / 60)} minutes{log.effort ? ` · Effort ${log.effort}/10` : ""}</p>
+        <p>{new Date(log.completed_at).toLocaleDateString("en-US", { timeZone: "America/Detroit" })} · {log.status === "completed" ? "Completed" : "Partial"} {minutesLabel(log.elapsed_seconds)}{log.effort ? ` · Effort ${log.effort}/10` : ""}</p>
         {log.note && <p>{log.note}</p>}
         {Array.isArray(log.exercise_loads) && log.exercise_loads.length > 0 && <p>{(log.exercise_loads as ExerciseLoad[]).map(load => `${load.title}: ${displayExerciseLoad(load)}`).join(" · ")}</p>}
+        <WorkoutLogComments logId={log.id} title={log.workout_title} thread={threads.get(log.id) ?? []} ownerId={program.member_id} viewer="coach" />
       </article>)}
       {!logResult.data?.length && <p>No workout check-ins yet.</p>}
     </section>
